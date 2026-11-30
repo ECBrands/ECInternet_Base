@@ -6,6 +6,9 @@
 			<general>
 				<enable>1</enable>
 			</general>
+			<customer_number>
+				<unique>1</unique>
+			</customer_number>
 		</base>
 	</default>
 </config>
