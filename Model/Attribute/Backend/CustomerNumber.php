@@ -8,6 +8,7 @@ declare(strict_types=1);
 namespace ECInternet\Base\Model\Attribute\Backend;
 
 use Magento\Eav\Model\Entity\Attribute\Backend\AbstractBackend;
+use Magento\Framework\App\Config\ScopeConfigInterface;
 use Magento\Framework\DataObject;
 use Magento\Framework\Exception\CouldNotSaveException;
 
@@ -17,6 +18,24 @@ use Magento\Framework\Exception\CouldNotSaveException;
  */
 class CustomerNumber extends AbstractBackend
 {
+    const XML_PATH_CUSTOMER_NUMBER_UNIQUE = 'base/customer_number/unique';
+
+    /**
+     * @var \Magento\Framework\App\Config\ScopeConfigInterface
+     */
+    private $scopeConfig;
+
+    /**
+     * CustomerNumber constructor.
+     *
+     * @param \Magento\Framework\App\Config\ScopeConfigInterface $scopeConfig
+     */
+    public function __construct(
+        ScopeConfigInterface $scopeConfig,
+    ) {
+        $this->scopeConfig = $scopeConfig;
+    }
+
     /**
      * Make 'customer_number' unique before save
      *
@@ -42,6 +61,10 @@ class CustomerNumber extends AbstractBackend
      */
     protected function checkUniqueCustomerNumber(DataObject $object)
     {
+        if (!$this->scopeConfig->isSetFlag(self::XML_PATH_CUSTOMER_NUMBER_UNIQUE)) {
+            return;
+        }
+
         $attribute = $this->getAttribute();
         $entity    = $attribute->getEntity();
         $value     = $object->getData($attribute->getAttributeCode());
